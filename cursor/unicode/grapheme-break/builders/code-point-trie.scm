@@ -40,8 +40,8 @@
   (define PATH-GRAPHEME-BREAK "../data/GraphemeBreakProperty.txt")
   (define PATH-EMOJI          "../data/emoji-data.txt")
 
-  (define INDIC-CONJUNCT-HEADER        "# Derived Property: Indic_Conjunct_Break\n")
-  (define EXTENDED-PICTOGRAPHIC-HEADER "# All omitted code points have Extended_Pictographic=No\n")
+  (define HEADER-INDIC-CONJUNCT        "# Derived Property: Indic_Conjunct_Break\n")
+  (define HEADER-EXTENDED-PICTOGRAPHIC "# All omitted code points have Extended_Pictographic=No\n")
 
   ;; === Data Types ===
 
@@ -482,12 +482,12 @@
   ;; (indic-conjunct-header? port) -> boolean
   ;;   where port = textual-input port
   (define indic-conjunct-header?
-    (find-string INDIC-CONJUNCT-HEADER))
+    (find-string HEADER-INDIC-CONJUNCT))
 
   ;; (extended-pictographic-header? port) -> boolean
   ;;   where port = textual-input port
   (define extended-pictographic-header?
-    (find-string EXTENDED-PICTOGRAPHIC-HEADER))
+    (find-string HEADER-EXTENDED-PICTOGRAPHIC))
 
   ;; === Code-Point-Trie Builders ===
 
