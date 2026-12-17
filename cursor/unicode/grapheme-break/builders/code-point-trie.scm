@@ -1,5 +1,8 @@
 (library (cursor unicode grapheme-break builders code-point-trie)
-  (export (rename (unit-tests code-point-trie:unit-tests)))
+  (export CODE-POINT-TRIE
+          code-point-trie-prefix
+          code-point-trie-block
+          (rename (unit-tests code-point-trie:unit-tests)))
   (import (rnrs)
           (cursor unicode grapheme-break constants)
           (cursor tools))
@@ -548,13 +551,82 @@
   ;; (build-code-point-trie) -> code-point-trie
   (define build-code-point-trie
     (lambda ()
-      (define append-reverse
-        (lambda (xs ys)
-          (fold-left (lambda (y x) (cons x y)) ys xs)))
+      (define append-block
+        (lambda (block sequence)
+          (let ([size BLOCK-SIZE])
+            (let loop ([index 0]
+                       [xs    sequence])
+              (cond [(= index size)
+                     xs]
+                    [else
+                     (let ([element (vector-ref block index)])
+                       (loop (+ index 1)
+                             (cons element xs)))])))))
+
+      (define make-block
+        (lambda ()
+          (make-vector BLOCK-SIZE 0)))
 
       (define GBP-MAP   (file->property-map PATH-GRAPHEME-BREAK))
       (define INDIC-MAP (file->property-map PATH-DERIVED-CORE indic-conjunct-header?))
-      (define EMOJI-MAP (file->property-map PATH-EMOJI extended-pictographic-header?))))
+      (define EMOJI-MAP (file->property-map PATH-EMOJI extended-pictographic-header?))
+
+      ;; (hashtable block index)
+      ;;   where block = (vector integer), vector-length = 256
+      ;;         index = integer
+      (define block-map (make-hashtable equal-hash equal?))
+
+      (let loop ([offset         0]
+                 [stage-1       '()]
+                 [stage-2       '()]
+                 [stage-2-offset 0]
+                 [block          (make-block)]
+                 [block-offset   0])
+        (cond [(= offset CODE-POINT-BOUND)
+               (make-code-point-trie (list->vector (reverse stage-1))
+                                     (list->vector (reverse stage-2)))]
+              [else
+               (let* ([property
+                       (let ([gbp   (hashtable-ref GBP-MAP offset OTHER)]
+                             [indic (hashtable-ref INDIC-MAP offset OTHER)]
+                             [emoji (hashtable-ref EMOJI-MAP offset OTHER)])
+                         (cond [(= emoji EXTENDED-PICTOGRAPHIC)
+                                emoji]
+                               [(= indic INDIC-LINKER)
+                                (if (= gbp EXTEND)
+                                    INDIC-LINKER-AND-EXTEND
+                                    INDIC-LINKER-SUB-EXTEND)]
+                               [else
+                                gbp]))]
+                      [block (vector-set! block block-offset property)]
+                      [block-offset (+ block-offset 1)])
+                 (cond [(and (< block-offset BLOCK-SIZE)
+                             (not (= offset CODE-POINT-MAX)))
+                        (loop (+ offset 1)
+                              stage-1
+                              stage-2
+                              stage-2-offset
+                              block
+                              block-offset)]
+                       [else
+                        (let ([existing-offset (hashtable-ref block-map block #f)])
+                          (cond [existing-offset
+                                 (loop (+ offset 1)
+                                       (cons existing-offset stage-1)
+                                       stage-2
+                                       stage-2-offset
+                                       (make-block)
+                                       0)]
+                                [else
+                                 (hashtable-set! block-map block stage-2-offset)
+                                 (loop (+ offset 1)
+                                       stage-1
+                                       (append-block block stage-2)
+                                       (+ stage-2-offset BLOCK-SIZE)
+                                       (make-block)
+                                       0)]))]))]))))
+
+  (define CODE-POINT-TRIE (build-code-point-trie))
 
   (define unit-tests
     (test-chunk
