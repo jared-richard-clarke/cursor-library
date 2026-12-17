@@ -40,6 +40,9 @@
   (define PATH-GRAPHEME-BREAK "../data/GraphemeBreakProperty.txt")
   (define PATH-EMOJI          "../data/emoji-data.txt")
 
+  (define INDIC-CONJUNCT-HEADER        "# Derived Property: Indic_Conjunct_Break\n")
+  (define EXTENDED-PICTOGRAPHIC-HEADER "# All omitted code points have Extended_Pictographic=No\n")
+
   ;; === Data Types ===
 
   ;; record: code-point-data
@@ -479,12 +482,12 @@
   ;; (indic-conjunct-header? port) -> boolean
   ;;   where port = textual-input port
   (define indic-conjunct-header?
-    (find-string "# Derived Property: Indic_Conjunct_Break\n"))
+    (find-string INDIC-CONJUNCT-HEADER))
 
   ;; (extended-pictographic-header? port) -> boolean
   ;;   where port = textual-input port
   (define extended-pictographic-header?
-    (find-string "# All omitted code points have Extended_Pictographic=No\n"))
+    (find-string EXTENDED-PICTOGRAPHIC-HEADER))
 
   ;; === Code-Point-Trie Builders ===
 
@@ -530,7 +533,7 @@
      [(path)
       (let ([file (open-input-file path)])
         (call-with-port file build-property-map))]
-     
+
      [(path header?)
       (let ([file (open-input-file path)]
             [raise-assertion
@@ -548,7 +551,7 @@
       (define append-reverse
         (lambda (xs ys)
           (fold-left (lambda (y x) (cons x y)) ys xs)))
-      
+
       (define GBP-MAP   (file->property-map PATH-GRAPHEME-BREAK))
       (define INDIC-MAP (file->property-map PATH-DERIVED-CORE indic-conjunct-header?))
       (define EMOJI-MAP (file->property-map PATH-EMOJI extended-pictographic-header?))))
