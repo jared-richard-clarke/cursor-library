@@ -520,6 +520,39 @@
                        [else
                         (loop (get-line port))]))]))))
 
+  ;; (file->property-map path)              -> property-map
+  ;; (file->property-map path found-prefix) -> property-map
+  ;;   where path          = string
+  ;;         header?       = (procedure port) -> boolean
+  ;;         property-map  = (hashtable codepoint property)
+  (define file->property-map
+    (case-lambda
+     [(path)
+      (let ([file (open-input-file path)])
+        (call-with-port file build-property-map))]
+     
+     [(path header?)
+      (let ([file (open-input-file path)]
+            [raise-assertion
+             (lambda (message object)
+               (assertion-violation 'file->property-map message object))])
+        (cond [(header? file)
+               (call-with-port file build-property-map)]
+              [else
+               (close-port file)
+               (raise-assertion "file does not contain expected header" path)]))]))
+
+  ;; (build-code-point-trie) -> code-point-trie
+  (define build-code-point-trie
+    (lambda ()
+      (define append-reverse
+        (lambda (xs ys)
+          (fold-left (lambda (y x) (cons x y)) ys xs)))
+      
+      (define GBP-MAP   (file->property-map PATH-GRAPHEME-BREAK))
+      (define INDIC-MAP (file->property-map PATH-DERIVED-CORE indic-conjunct-header?))
+      (define EMOJI-MAP (file->property-map PATH-EMOJI extended-pictographic-header?))))
+
   (define unit-tests
     (test-chunk
      "Codepoint Trie"
