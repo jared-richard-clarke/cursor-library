@@ -598,7 +598,8 @@
                                     INDIC-LINKER-SUB-EXTEND)]
                                [else
                                 gbp]))]
-                      [block (vector-set! block block-offset property)]
+                      [block (begin (vector-set! block block-offset property)
+                                    block)]
                       [block-offset (+ block-offset 1)])
                  (cond [(and (< block-offset BLOCK-SIZE)
                              (not (= offset CODE-POINT-MAX)))
