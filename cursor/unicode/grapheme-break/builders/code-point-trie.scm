@@ -621,7 +621,7 @@
                                 [else
                                  (hashtable-set! block-map block stage-2-offset)
                                  (loop (+ offset 1)
-                                       stage-1
+                                       (cons stage-2-offset stage-1)
                                        (append-block block stage-2)
                                        (+ stage-2-offset BLOCK-SIZE)
                                        (make-block)
