@@ -570,7 +570,7 @@
 
   ;; === Deterministic Finite Automaton: Extended Grapheme Clusters ===
 
-  (define DFA 'todo)
+  (define DFA (compile extended-grapheme-cluster))
 
   (define unit-tests
     (test-chunk
