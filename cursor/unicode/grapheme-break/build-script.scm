@@ -5,7 +5,7 @@
 (define template
   `(library (cursor unicode grapheme-break segmenter)
      (import (rnrs))
-     (export grapheme-break)
+     (export segment)
 
      (define DFA-START-STATE ,(dfa-start DFA))
      (define DFA-FAIL-STATE  ,(cdr (dfa-fail DFA)))
@@ -42,7 +42,7 @@
          [(_ state)
           (< state DFA-FAIL-STATE)]))
 
-     (define grapheme-break
+     (define segment
        (lambda (text offset)
          (let loop ([state    DFA-START-STATE]
                     [offset-x offset]
