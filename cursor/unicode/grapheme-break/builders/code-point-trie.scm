@@ -599,6 +599,8 @@
                                 (if (= gbp EXTEND)
                                     INDIC-LINKER-AND-EXTEND
                                     INDIC-LINKER-SUB-EXTEND)]
+                               [(> indic OTHER)
+                                indic]
                                [else
                                 gbp]))]
                       [block (begin (vector-set! block block-offset property)
