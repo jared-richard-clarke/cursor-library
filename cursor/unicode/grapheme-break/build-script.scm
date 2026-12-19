@@ -32,7 +32,7 @@
             (vector-ref TRIE-BLOCK (+ (vector-ref TRIE-PREFIX (prefix-offset code-point))
                                       (suffix-offset code-point))))]))
 
-     (define-syntax state->next
+     (define-syntax next-state
        (syntax-rules ()
          [(_ property state)
           (vector-ref DFA-TABLE (+ property state))]))
@@ -47,9 +47,9 @@
          (let loop ([state    DFA-START-STATE]
                     [offset-x offset]
                     [offset-y offset])
-           (let* ([character  (string-ref text offset-x)]
-                  [property   (char->property character)]
-                  [next-state (state->next property state)])
-             (if (fail-state? next-state)
+           (let* ([character (string-ref text offset-x)]
+                  [property  (char->property character)]
+                  [state     (next-state property state)])
+             (if (fail-state? state)
                  offset-y
-                 (loop next-state (+ offset-x 1) offset-x))))))))
+                 (loop state (+ offset-x 1) offset-x))))))))
