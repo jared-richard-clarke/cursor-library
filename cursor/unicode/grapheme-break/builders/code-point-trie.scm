@@ -2,6 +2,9 @@
   (export CODE-POINT-TRIE
           code-point-trie-prefix
           code-point-trie-block
+          CODE-POINT-START
+          CODE-POINT-OFFSET
+          CODE-POINT-SIZE
           (rename (unit-tests code-point-trie:unit-tests)))
   (import (rnrs)
           (cursor unicode grapheme-break constants)

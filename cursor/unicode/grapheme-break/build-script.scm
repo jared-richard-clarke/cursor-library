@@ -1,0 +1,55 @@
+(import (rnrs)
+        (cursor unicode grapheme-break builders code-point-trie)
+        (cursor unicode grapheme-break builders dfa))
+
+(define template
+  `(library (cursor unicode grapheme-break segmenter)
+     (import (rnrs))
+     (export grapheme-break)
+
+     (define DFA-START-STATE ,(dfa-start DFA))
+     (define DFA-FAIL-STATE  ,(cdr (dfa-fail DFA)))
+
+     (define DFA-TABLE ,(dfa-table DFA))
+
+     (define TRIE-PREFIX ,(code-point-trie-prefix CODE-POINT-TRIE))
+     (define TRIE-BLOCK  ,(code-point-trie-block  CODE-POINT-TRIE))
+
+     (define-syntax prefix-offset
+       (syntax-rules ()
+         [(_ code-point)
+          (bitwise-bit-field code-point CODE-POINT-OFFSET CODE-POINT-SIZE)]))
+
+     (define-syntax block-offset
+       (syntax-rules ()
+         [(_ code-point)
+          (bitwise-bit-field code-point CODE-POINT-START CODE-POINT-OFFSET)]))
+
+     (define-syntax char->property
+       (syntax-rules ()
+         [(_ character)
+          (let ([code-point (char->integer character)])
+            (vector-ref TRIE-BLOCK (+ (vector-ref TRIE-PREFIX (prefix-offset code-point))
+                                      (suffix-offset code-point))))]))
+
+     (define-syntax state->next
+       (syntax-rules ()
+         [(_ property state)
+          (vector-ref DFA-TABLE (+ property state))]))
+
+     (define-syntax fail-state?
+       (syntax-rules ()
+         [(_ state)
+          (< state DFA-FAIL-STATE)]))
+
+     (define grapheme-break
+       (lambda (text offset)
+         (let loop ([state    DFA-START-STATE]
+                    [offset-x offset]
+                    [offset-y offset])
+           (let* ([character  (string-ref text offset-x)]
+                  [property   (char->property character)]
+                  [next-state (state->next property state)])
+             (if (fail-state? next-state)
+                 offset-y
+                 (loop next-state (+ offset-x 1) offset-x))))))))
