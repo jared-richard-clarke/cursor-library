@@ -1,5 +1,5 @@
 (library (cursor unicode grapheme-break builders dfa)
-  (export DFA
+  (export build-dfa
           dfa-fail
           dfa-start
           dfa-accept
@@ -568,9 +568,10 @@
                [table  (build-table transitions sorted-states)])
           (make-dfa fail start accept table)))))
 
-  ;; === Deterministic Finite Automaton: Extended Grapheme Clusters ===
-
-  (define DFA (compile extended-grapheme-cluster))
+  ;; (build-dfa) -> dfa
+  (define build-dfa
+    (lambda ()
+      (compile extended-grapheme-cluster)))
 
   (define unit-tests
     (test-chunk

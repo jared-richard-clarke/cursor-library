@@ -1,5 +1,5 @@
 (library (cursor unicode grapheme-break builders code-point-trie)
-  (export CODE-POINT-TRIE
+  (export build-code-point-trie
           code-point-trie-prefix
           code-point-trie-block
           CODE-POINT-START
@@ -10,41 +10,24 @@
           (cursor unicode grapheme-break constants)
           (cursor tools))
 
-  ;; === Unicode Character Database: Side Notes ===
-  ;;
-  ;; - All data files are encoded in UTF-8. Unless otherwise noted,
-  ;;   non-ASCII characters appear only in comments.
-  ;;
-  ;; - All data files use LF line termination.
-  ;;
-  ;; - Code points are expressed as hexadecimal numbers with four to six digits.
-  ;;   They are written without the "U+" prefix in all data files except the
-  ;;   Unihan data files.
-
   ;; === Constants ===
 
-  (define PERIOD              #\.)
-  (define SEMICOLON           #\;)
-  (define HASH                #\#)
-  (define SPACE               #\space)
-  (define HEX-DIGITS          "0123456789abcdefABCDEF")
+  (define PERIOD     #\.)
+  (define SEMICOLON  #\;)
+  (define HASH       #\#)
+  (define SPACE      #\space)
+  (define HEX-DIGITS "0123456789abcdefABCDEF")
 
-  (define CODE-POINT-MAX      #x10FFFF)
-  (define CODE-POINT-BOUND    (+ CODE-POINT-MAX 1))
-  (define CODE-POINT-START      0)
-  (define CODE-POINT-OFFSET     8)
-  (define CODE-POINT-SIZE      32)
-  (define BLOCK-SIZE          256)
+  (define CODE-POINT-MAX    #x10FFFF)
+  (define CODE-POINT-BOUND  (+ CODE-POINT-MAX 1))
+  (define CODE-POINT-START    0)
+  (define CODE-POINT-OFFSET   8)
+  (define CODE-POINT-SIZE    32)
+  (define BLOCK-SIZE        256)
 
-  (define CODEC               (utf-8-codec))
-  (define EOL-STYLE           (eol-style lf))
-  ;; Raise exception on encoding errors. Lookup tables must not be corrupted.
-  (define ERROR-HANDLING-MODE (error-handling-mode raise))
-  (define TRANSCODER          (make-transcoder CODEC EOL-STYLE ERROR-HANDLING-MODE))
-
-  (define PATH-DERIVED-CORE   "../data/DerivedCoreProperties.txt")
-  (define PATH-GRAPHEME-BREAK "../data/GraphemeBreakProperty.txt")
-  (define PATH-EMOJI          "../data/emoji-data.txt")
+  (define PATH:DERIVED-CORE   "../../data/DerivedCoreProperties.txt")
+  (define PATH:GRAPHEME-BREAK "../../data/GraphemeBreakProperty.txt")
+  (define PATH:EMOJI          "../../data/emoji-data.txt")
 
   (define HEADER-INDIC-CONJUNCT        "# Derived Property: Indic_Conjunct_Break\n")
   (define HEADER-EXTENDED-PICTOGRAPHIC "# All omitted code points have Extended_Pictographic=No\n")
@@ -100,24 +83,6 @@
     (lambda (self x)
       (let ([table (charset-table self)])
         (hashtable-contains? table x))))
-
-  ;; === Input/Output ===
-
-  ;; (open-input-file path) -> textual-input-port
-  ;;   where path = string
-  ;;
-  ;; Opens a textual input port.
-  (define open-input-file
-    (lambda (path)
-      (open-file-input-port path (file-options) (buffer-mode block) TRANSCODER)))
-
-  ;; (open-output-file path) -> textual-output-port
-  ;;   where path = string
-  ;;
-  ;; Opens a textual output port. Overwrites existing files.
-  (define open-output-file
-    (lambda (path)
-      (open-file-output-port path (file-options no-fail) (buffer-mode block) TRANSCODER)))
 
   ;; === Parser Combinators ===
   ;;
@@ -376,23 +341,24 @@
     (and-then code-point (maybe (and-then range-operator code-point))))
 
   (define property
-    (literal-match CR-STRING
-                   LF-STRING
-                   CONTROL-STRING
-                   L-STRING
-                   V-STRING
-                   LV-STRING
-                   LVT-STRING
-                   T-STRING
-                   REGIONAL-INDICATOR-STRING
-                   PREPEND-STRING
-                   EXTEND-STRING
-                   ZWJ-STRING
-                   SPACING-MARK-STRING
-                   INDIC-CONSONANT-STRING
-                   INDIC-EXTEND-STRING
-                   INDIC-LINKER-STRING
-                   EXTENDED-PICTOGRAPHIC-STRING))
+    (capture
+     (literal-match CR-STRING
+                    LF-STRING
+                    CONTROL-STRING
+                    L-STRING
+                    V-STRING
+                    LV-STRING
+                    LVT-STRING
+                    T-STRING
+                    REGIONAL-INDICATOR-STRING
+                    PREPEND-STRING
+                    EXTEND-STRING
+                    ZWJ-STRING
+                    SPACING-MARK-STRING
+                    INDIC-CONSONANT-STRING
+                    INDIC-EXTEND-STRING
+                    INDIC-LINKER-STRING
+                    EXTENDED-PICTOGRAPHIC-STRING)))
 
   (define field-parser
     (and-then whitespace code-points whitespace semicolon whitespace property))
@@ -570,9 +536,9 @@
         (lambda ()
           (make-vector BLOCK-SIZE 0)))
 
-      (define GBP-MAP   (file->property-map PATH-GRAPHEME-BREAK))
-      (define INDIC-MAP (file->property-map PATH-DERIVED-CORE indic-conjunct-header?))
-      (define EMOJI-MAP (file->property-map PATH-EMOJI extended-pictographic-header?))
+      (define GBP-MAP   (file->property-map PATH:GRAPHEME-BREAK))
+      (define INDIC-MAP (file->property-map PATH:DERIVED-CORE indic-conjunct-header?))
+      (define EMOJI-MAP (file->property-map PATH:EMOJI extended-pictographic-header?))
 
       ;; (hashtable block index)
       ;;   where block = (vector integer), vector-length = 256
@@ -599,7 +565,7 @@
                                 (if (= gbp EXTEND)
                                     INDIC-LINKER-AND-EXTEND
                                     INDIC-LINKER-SUB-EXTEND)]
-                               [(> indic OTHER)
+                               [(not (= indic OTHER))
                                 indic]
                                [else
                                 gbp]))]
@@ -631,8 +597,6 @@
                                        (+ stage-2-offset BLOCK-SIZE)
                                        (make-block)
                                        0)]))]))]))))
-
-  (define CODE-POINT-TRIE (build-code-point-trie))
 
   (define unit-tests
     (test-chunk

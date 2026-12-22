@@ -40,7 +40,9 @@
           ALPHABET
           ALPHABET-LENGTH
           grapheme-break-property?
-          string->grapheme-break)
+          string->grapheme-break
+          open-input-file
+          open-output-file)
   (import (rnrs)
           (cursor tools))
 
@@ -187,4 +189,41 @@
                                "not a grapheme-break"
                                x))
         constant)))
+
+  ;; === Unicode Character Database: Side Notes ===
+  ;;
+  ;; - All data files are encoded in UTF-8. Unless otherwise noted,
+  ;;   non-ASCII characters appear only in comments.
+  ;;
+  ;; - All data files use LF line termination.
+  ;;
+  ;; - Code points are expressed as hexadecimal numbers with four to six digits.
+  ;;   They are written without the "U+" prefix in all data files except the
+  ;;   Unihan data files.
+
+  ;; === Transcoder ===
+
+  (define CODEC               (utf-8-codec))
+  (define EOL-STYLE           (eol-style lf))
+  ;; Raise exception on encoding errors. Lookup tables must not be corrupted.
+  (define ERROR-HANDLING-MODE (error-handling-mode raise))
+  (define TRANSCODER          (make-transcoder CODEC EOL-STYLE ERROR-HANDLING-MODE))
+
+  ;; === Input/Output ===
+
+  ;; (open-input-file path) -> textual-input-port
+  ;;   where path = string
+  ;;
+  ;; Opens a textual input port.
+  (define open-input-file
+    (lambda (path)
+      (open-file-input-port path (file-options) (buffer-mode block) TRANSCODER)))
+
+  ;; (open-output-file path) -> textual-output-port
+  ;;   where path = string
+  ;;
+  ;; Opens a textual output port. Overwrites existing files.
+  (define open-output-file
+    (lambda (path)
+      (open-file-output-port path (file-options no-fail) (buffer-mode block) TRANSCODER)))
 )
