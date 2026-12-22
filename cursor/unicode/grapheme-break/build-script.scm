@@ -1,8 +1,15 @@
 (import (rnrs)
         (cursor unicode grapheme-break builders code-point-trie)
-        (cursor unicode grapheme-break builders dfa))
+        (cursor unicode grapheme-break builders dfa)
+        (cursor unicode grapheme-break builders tests))
 
-(define template
+(define DFA (build-dfa))
+
+(define CODE-POINT-TRIE (build-code-point-trie))
+
+(define TESTS (build-tests))
+
+(define segmenter-library
   `(library (cursor unicode grapheme-break segmenter)
      (import (rnrs))
      (export segment)
@@ -53,3 +60,8 @@
              (if (fail-state? state)
                  offset-y
                  (loop state (+ offset-x 1) offset-x))))))))
+
+(define test-library
+  `(library (cursor unicode grapheme-break tests)
+     (export)
+     (import (rnrs))))
