@@ -266,19 +266,33 @@
     (lambda (px)
       (and-then px (repeat px))))
 
-  ;; (capture parser) -> parser
+  ;; (capture parser)    -> parser
+  ;; (capture parser fn) -> parser
+  ;;   where fn = (procedure string) -> any
   ;;
   ;; Copies the matching substring and pushes it onto a captures list,
-  ;; saving it for return after an overall match.
+  ;; saving it for return after an overall match. Transforms substring
+  ;; by an optional procedure.
   (define capture
-    (lambda (px)
+    (case-lambda
+     [(px)
       (lambda (match? text index stop captures)
         (let-values ([(match? text next stop captures)
                       (px match? text index stop captures)])
           (if (and match? (< index next))
-              (let ([captures (cons (substring text index next) captures)])
+              (let ([captures (cons (substring text index next)
+                                    captures)])
                 (values #t text next stop captures))
-              (values #f text index stop captures))))))
+              (values #f text index stop captures))))]
+     [(px fn)
+      (lambda (match? text index stop captures)
+        (let-values ([(match? text next stop captures)
+                      (px match? text index stop captures)])
+          (if (and match? (< index next))
+              (let ([captures (cons (fn (substring text index next))
+                                    captures)])
+                (values #t text next stop captures))
+              (values #f text index stop captures))))]))
 
   ;; (run parser text) -> captures | boolean
   ;;   where text     = string
