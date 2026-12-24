@@ -50,16 +50,19 @@
           (< state DFA-FAIL-STATE)]))
 
      (define segment
-       (lambda (text offset)
+       (lambda (text size offset)
          (let loop ([state    DFA-START-STATE]
                     [offset-x offset]
                     [offset-y offset])
-           (let* ([character (string-ref text offset-x)]
-                  [property  (char->property character)]
-                  [state     (next-state property state)])
-             (if (fail-state? state)
-                 offset-y
-                 (loop state (+ offset-x 1) offset-x))))))))
+           (cond [(= offset-x size)
+                  offset-y]
+                 [else
+                  (let* ([character (string-ref text offset-x)]
+                         [property  (char->property character)]
+                         [state     (next-state property state)])
+                    (if (fail-state? state)
+                        offset-y
+                        (loop state (+ offset-x 1) offset-x)))]))))))
 
 (define test-library
   `(library (cursor unicode grapheme-break tests)
