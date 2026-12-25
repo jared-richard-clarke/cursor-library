@@ -9,6 +9,7 @@
   (define BIND       #\×)
   (define HASH       #\#)
   (define SPACE      #\space)
+  (define NEWLINE    #\newline)
   (define HEX-DIGITS "0123456789abcdefABCDEF")
 
   (define PATH:GRAPHEME-BREAK-TEST "../../data/GraphemeBreakTest.txt")
@@ -18,7 +19,9 @@
   ;; record: test-datum
   ;; constructor: (make-test-datum input output comment) -> test-datum
   ;;                where input   = string
-  ;;                      output  = (list (pair number number))
+  ;;                      output  = (list (pair start stop))
+  ;;                                  where start = number
+  ;;;                                       stop  = number
   ;;                      comment = string
   (define-record-type test-datum
     (fields input
@@ -43,6 +46,10 @@
 
   (define whitespace (repeat (match-with SPACE)))
 
+  (define any
+    (match-with (lambda (x)
+                  (not (char=? x NEWLINE)))))
+
   (define operator
     (capture (match-with operator?)
              (lambda (text)
@@ -54,6 +61,11 @@
     (capture (repeat (match-with hex-digit?))
              hex-string->char))
 
+  (define comment
+    (and-then (match-with HASH)
+              whitespace
+              (capture (repeat any))))
+
   (define skip-comments
     (lambda (port)
 
@@ -61,7 +73,7 @@
         (lambda ()
           (let ([x (get-char port)])
             (unless (or (port-eof? port)
-                        (char=? x #\newline))
+                        (char=? x NEWLINE))
               (skip-line)))))
 
       (let loop ()
