@@ -11,8 +11,8 @@
 
 (define segmenter-library
   `(library (cursor unicode grapheme-break segmenter)
-     (import (rnrs))
      (export segment)
+     (import (rnrs))
 
      (define DFA-START-STATE ,(dfa-start DFA))
      (define DFA-FAIL-STATE  ,(cdr (dfa-fail DFA)))
