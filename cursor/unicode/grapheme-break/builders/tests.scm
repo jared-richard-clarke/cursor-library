@@ -44,11 +44,10 @@
       (or (char=? x BREAK)
           (char=? x BIND))))
 
-  (define whitespace (repeat (match-with SPACE)))
+  (define newline?
+    (lambda (x) (char=? x NEWLINE)))
 
-  (define any
-    (match-with (lambda (x)
-                  (not (char=? x NEWLINE)))))
+  (define whitespace (repeat (match-with SPACE)))
 
   (define operator
     (capture (match-with operator?)
@@ -62,9 +61,10 @@
              hex-string->char))
 
   (define comment
-    (and-then (match-with HASH)
+    (and-then whitespace
+              (match-with HASH)
               whitespace
-              (capture (repeat any))))
+              (capture-text-until newline?)))
 
   (define skip-comments
     (lambda (port)
