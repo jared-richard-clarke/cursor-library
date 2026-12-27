@@ -14,55 +14,54 @@
      (export segment)
      (import (rnrs))
 
-     (define DFA-START-STATE ,(dfa-start DFA))
-     (define DFA-FAIL-STATE  ,(cdr (dfa-fail DFA)))
+     (define DFA:START-STATE         ,(dfa-start DFA))
+     (define DFA:FAIL-STATE-BOUNDARY ,(cdr (dfa-fail DFA)))
 
-     (define DFA-TABLE ,(dfa-table DFA))
+     (define DFA:TABLE ,(dfa-table DFA))
 
-     (define TRIE-PREFIX ,(code-point-trie-prefix CODE-POINT-TRIE))
-     (define TRIE-BLOCK  ,(code-point-trie-block  CODE-POINT-TRIE))
+     (define TRIE:PREFIX ,(code-point-trie-prefix CODE-POINT-TRIE))
+     (define TRIE:BLOCK  ,(code-point-trie-block  CODE-POINT-TRIE))
 
      (define-syntax prefix-offset
        (syntax-rules ()
          [(_ code-point)
-          (bitwise-bit-field code-point CODE-POINT-OFFSET CODE-POINT-SIZE)]))
+          (bitwise-bit-field code-point CODE-POINT:OFFSET CODE-POINT:SIZE)]))
 
      (define-syntax block-offset
        (syntax-rules ()
          [(_ code-point)
-          (bitwise-bit-field code-point CODE-POINT-START CODE-POINT-OFFSET)]))
+          (bitwise-bit-field code-point CODE-POINT:START CODE-POINT:OFFSET)]))
 
      (define-syntax char->property
        (syntax-rules ()
          [(_ character)
           (let ([code-point (char->integer character)])
-            (vector-ref TRIE-BLOCK (+ (vector-ref TRIE-PREFIX (prefix-offset code-point))
+            (vector-ref TRIE:BLOCK (+ (vector-ref TRIE:PREFIX (prefix-offset code-point))
                                       (suffix-offset code-point))))]))
 
      (define-syntax next-state
        (syntax-rules ()
-         [(_ property state)
-          (vector-ref DFA-TABLE (+ property state))]))
+         [(_ state property)
+          (vector-ref DFA:TABLE (+ state property))]))
 
      (define-syntax fail-state?
        (syntax-rules ()
          [(_ state)
-          (< state DFA-FAIL-STATE)]))
+          (< state DFA:FAIL-STATE-BOUNDARY)]))
 
      (define segment
        (lambda (text size offset)
-         (let loop ([state    DFA-START-STATE]
-                    [offset-x offset]
-                    [offset-y offset])
-           (cond [(= offset-x size)
-                  offset-y]
+         (let loop ([state DFA:START-STATE]
+                    [index offset])
+           (cond [(= index size)
+                  index]
                  [else
-                  (let* ([character (string-ref text offset-x)]
+                  (let* ([character (string-ref text index)]
                          [property  (char->property character)]
-                         [state     (next-state property state)])
+                         [state     (next-state state property)])
                     (if (fail-state? state)
-                        offset-y
-                        (loop state (+ offset-x 1) offset-x)))]))))))
+                        index
+                        (loop state (+ index 1))))]))))))
 
 (define test-library
   `(library (cursor unicode grapheme-break tests)

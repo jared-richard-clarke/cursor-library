@@ -2,9 +2,9 @@
   (export build-code-point-trie
           code-point-trie-prefix
           code-point-trie-block
-          CODE-POINT-START
-          CODE-POINT-OFFSET
-          CODE-POINT-SIZE
+          CODE-POINT:START
+          CODE-POINT:OFFSET
+          CODE-POINT:SIZE
           (rename (unit-tests code-point-trie:unit-tests)))
   (import (rnrs)
           (cursor unicode grapheme-break constants)
@@ -19,19 +19,20 @@
   (define SPACE      #\space)
   (define HEX-DIGITS "0123456789abcdefABCDEF")
 
-  (define CODE-POINT-MAX    #x10FFFF)
-  (define CODE-POINT-BOUND  (+ CODE-POINT-MAX 1))
-  (define CODE-POINT-START    0)
-  (define CODE-POINT-OFFSET   8)
-  (define CODE-POINT-SIZE    32)
-  (define BLOCK-SIZE        256)
+  (define CODE-POINT:MAX     #x10FFFF)
+  (define CODE-POINT:BOUND   (+ CODE-POINT:MAX 1))
+  (define CODE-POINT:START   0)
+  (define CODE-POINT:OFFSET  8)
+  (define CODE-POINT:SIZE   32)
+
+  (define BLOCK-SIZE 256)
 
   (define PATH:DERIVED-CORE   "../../data/DerivedCoreProperties.txt")
   (define PATH:GRAPHEME-BREAK "../../data/GraphemeBreakProperty.txt")
   (define PATH:EMOJI          "../../data/emoji-data.txt")
 
-  (define HEADER-INDIC-CONJUNCT        "# Derived Property: Indic_Conjunct_Break\n")
-  (define HEADER-EXTENDED-PICTOGRAPHIC "# All omitted code points have Extended_Pictographic=No\n")
+  (define HEADER:INDIC-CONJUNCT        "# Derived Property: Indic_Conjunct_Break\n")
+  (define HEADER:EXTENDED-PICTOGRAPHIC "# All omitted code points have Extended_Pictographic=No\n")
 
   ;; === Data Types ===
 
@@ -93,23 +94,23 @@
 
   (define property
     (capture
-     (literal-match CR-STRING
-                    LF-STRING
-                    CONTROL-STRING
-                    L-STRING
-                    V-STRING
-                    LV-STRING
-                    LVT-STRING
-                    T-STRING
-                    REGIONAL-INDICATOR-STRING
-                    PREPEND-STRING
-                    EXTEND-STRING
-                    ZWJ-STRING
-                    SPACING-MARK-STRING
-                    INDIC-CONSONANT-STRING
-                    INDIC-EXTEND-STRING
-                    INDIC-LINKER-STRING
-                    EXTENDED-PICTOGRAPHIC-STRING)))
+     (literal-match STRING:CR
+                    STRING:LF
+                    STRING:CONTROL
+                    STRING:L
+                    STRING:V
+                    STRING:LV
+                    STRING:LVT
+                    STRING:T
+                    STRING:REGIONAL-INDICATOR
+                    STRING:PREPEND
+                    STRING:EXTEND
+                    STRING:ZWJ
+                    STRING:SPACING-MARK
+                    STRING:INDIC-CONSONANT
+                    STRING:INDIC-EXTEND
+                    STRING:INDIC-LINKER
+                    STRING:EXTENDED-PICTOGRAPHIC)))
 
   (define field-parser
     (and-then whitespace code-points whitespace semicolon whitespace property))
@@ -205,12 +206,12 @@
   ;; (indic-conjunct-header? port) -> boolean
   ;;   where port = textual-input port
   (define indic-conjunct-header?
-    (find-string HEADER-INDIC-CONJUNCT))
+    (find-string HEADER:INDIC-CONJUNCT))
 
   ;; (extended-pictographic-header? port) -> boolean
   ;;   where port = textual-input port
   (define extended-pictographic-header?
-    (find-string HEADER-EXTENDED-PICTOGRAPHIC))
+    (find-string HEADER:EXTENDED-PICTOGRAPHIC))
 
   ;; === Code-Point-Trie Builders ===
 
@@ -294,7 +295,7 @@
       ;; (hashtable block index)
       ;;   where block = (vector integer), vector-length = 256
       ;;         index = integer
-      (define block-map (make-hashtable equal-hash equal?))
+      (define block-map (make-equal-hashtable))
 
       (let loop ([offset         0]
                  [stage-1       '()]
@@ -302,7 +303,7 @@
                  [stage-2-offset 0]
                  [block          (make-block)]
                  [block-offset   0])
-        (cond [(= offset CODE-POINT-BOUND)
+        (cond [(= offset CODE-POINT:BOUND)
                (make-code-point-trie (list->vector (reverse stage-1))
                                      (list->vector (reverse stage-2)))]
               [else
@@ -324,7 +325,7 @@
                                     block)]
                       [block-offset (+ block-offset 1)])
                  (cond [(and (< block-offset BLOCK-SIZE)
-                             (not (= offset CODE-POINT-MAX)))
+                             (not (= offset CODE-POINT:MAX)))
                         (loop (+ offset 1)
                               stage-1
                               stage-2

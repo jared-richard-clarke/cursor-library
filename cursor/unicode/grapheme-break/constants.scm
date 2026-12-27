@@ -19,24 +19,24 @@
           INDIC-LINKER-SUB-EXTEND
           EXTENDED-PICTOGRAPHIC
           INDIC-LINKER
-          OTHER-STRING
-          CR-STRING
-          LF-STRING
-          CONTROL-STRING
-          L-STRING
-          V-STRING
-          LV-STRING
-          LVT-STRING
-          T-STRING
-          REGIONAL-INDICATOR-STRING
-          PREPEND-STRING
-          EXTEND-STRING
-          ZWJ-STRING
-          SPACING-MARK-STRING
-          INDIC-CONSONANT-STRING
-          INDIC-EXTEND-STRING
-          INDIC-LINKER-STRING
-          EXTENDED-PICTOGRAPHIC-STRING
+          STRING:OTHER
+          STRING:CR
+          STRING:LF
+          STRING:CONTROL
+          STRING:L
+          STRING:V
+          STRING:LV
+          STRING:LVT
+          STRING:T
+          STRING:REGIONAL-INDICATOR
+          STRING:PREPEND
+          STRING:EXTEND
+          STRING:ZWJ
+          STRING:SPACING-MARK
+          STRING:INDIC-CONSONANT
+          STRING:INDIC-EXTEND
+          STRING:INDIC-LINKER
+          STRING:EXTENDED-PICTOGRAPHIC
           ALPHABET
           ALPHABET-LENGTH
           grapheme-break-property?
@@ -79,24 +79,24 @@
 
   ;; === Grapheme Break Identifier Strings ===
 
-  (define OTHER-STRING                 "Other")
-  (define CR-STRING                    "CR")
-  (define LF-STRING                    "LF")
-  (define CONTROL-STRING               "Control")
-  (define L-STRING                     "L")
-  (define V-STRING                     "V")
-  (define LV-STRING                    "LV")
-  (define LVT-STRING                   "LVT")
-  (define T-STRING                     "T")
-  (define REGIONAL-INDICATOR-STRING    "Regional_Indicator")
-  (define PREPEND-STRING               "Prepend")
-  (define EXTEND-STRING                "Extend")
-  (define ZWJ-STRING                   "ZWJ")
-  (define SPACING-MARK-STRING          "SpacingMark")
-  (define INDIC-CONSONANT-STRING       "InCB; Consonant")
-  (define INDIC-EXTEND-STRING          "InCB; Extend")
-  (define INDIC-LINKER-STRING          "InCB; Linker")
-  (define EXTENDED-PICTOGRAPHIC-STRING "Extended_Pictographic")
+  (define STRING:OTHER                 "Other")
+  (define STRING:CR                    "CR")
+  (define STRING:LF                    "LF")
+  (define STRING:CONTROL               "Control")
+  (define STRING:L                     "L")
+  (define STRING:V                     "V")
+  (define STRING:LV                    "LV")
+  (define STRING:LVT                   "LVT")
+  (define STRING:T                     "T")
+  (define STRING:REGIONAL-INDICATOR    "Regional_Indicator")
+  (define STRING:PREPEND               "Prepend")
+  (define STRING:EXTEND                "Extend")
+  (define STRING:ZWJ                   "ZWJ")
+  (define STRING:SPACING-MARK          "SpacingMark")
+  (define STRING:INDIC-CONSONANT       "InCB; Consonant")
+  (define STRING:INDIC-EXTEND          "InCB; Extend")
+  (define STRING:INDIC-LINKER          "InCB; Linker")
+  (define STRING:EXTENDED-PICTOGRAPHIC "Extended_Pictographic")
 
   ;; === DFA Alphabet ===
 
@@ -160,24 +160,24 @@
 
   ;; Maps grapheme-break identifier strings to their enumerated constants.
   (define grapheme-break-string-table
-    (string-hashtable (OTHER-STRING                 OTHER)
-                      (CR-STRING                    CR)
-                      (LF-STRING                    LF)
-                      (CONTROL-STRING               CONTROL)
-                      (L-STRING                     L)
-                      (V-STRING                     V)
-                      (LV-STRING                    LV)
-                      (LVT-STRING                   LVT)
-                      (T-STRING                     T)
-                      (REGIONAL-INDICATOR-STRING    REGIONAL-INDICATOR)
-                      (PREPEND-STRING               PREPEND)
-                      (EXTEND-STRING                EXTEND)
-                      (ZWJ-STRING                   ZWJ)
-                      (SPACING-MARK-STRING          SPACING-MARK)
-                      (INDIC-CONSONANT-STRING       INDIC-CONSONANT)
-                      (INDIC-EXTEND-STRING          INDIC-EXTEND)
-                      (INDIC-LINKER-STRING          INDIC-LINKER)
-                      (EXTENDED-PICTOGRAPHIC-STRING EXTENDED-PICTOGRAPHIC)))
+    (string-hashtable (STRING:OTHER                 OTHER)
+                      (STRING:CR                    CR)
+                      (STRING:LF                    LF)
+                      (STRING:CONTROL               CONTROL)
+                      (STRING:L                     L)
+                      (STRING:V                     V)
+                      (STRING:LV                    LV)
+                      (STRING:LVT                   LVT)
+                      (STRING:T                     T)
+                      (STRING:REGIONAL-INDICATOR    REGIONAL-INDICATOR)
+                      (STRING:PREPEND               PREPEND)
+                      (STRING:EXTEND                EXTEND)
+                      (STRING:ZWJ                   ZWJ)
+                      (STRING:SPACING-MARK          SPACING-MARK)
+                      (STRING:INDIC-CONSONANT       INDIC-CONSONANT)
+                      (STRING:INDIC-EXTEND          INDIC-EXTEND)
+                      (STRING:INDIC-LINKER          INDIC-LINKER)
+                      (STRING:EXTENDED-PICTOGRAPHIC EXTENDED-PICTOGRAPHIC)))
 
   (define string->grapheme-break
     (lambda (x)
