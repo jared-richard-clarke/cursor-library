@@ -2,7 +2,7 @@
   (export open-input-file
           open-output-file
           match-with
-          literal-match
+          choose-text
           and-then
           maybe
           repeat
@@ -123,17 +123,18 @@
               [else
                (values #f text index stop captures)]))))
 
-  ;; (literal-match pattern ...) -> parser | raise exception
+  ;; (choose-text pattern ...) -> parser | raise exception
   ;;   where pattern = string
   ;;
   ;; Returns a parser that matches text by repeatedly taking the left
   ;; derivative of a given set of patterns. The parser runs the patterns
   ;; in lockstep, never backtracking over the text being matched.
-  (define literal-match
+  ;; Seeks longest match.
+  (define choose-text
     (lambda xs
 
       (unless (for-all string? xs)
-        (assertion-violation 'literal-match "all inputs must be strings" xs))
+        (assertion-violation 'choose-text "all inputs must be strings" xs))
 
       (define ACCEPT (quote ACCEPT))
       (define REJECT (quote REJECT))

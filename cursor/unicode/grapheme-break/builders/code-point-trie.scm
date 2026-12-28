@@ -94,23 +94,23 @@
 
   (define property
     (capture
-     (literal-match STRING:CR
-                    STRING:LF
-                    STRING:CONTROL
-                    STRING:L
-                    STRING:V
-                    STRING:LV
-                    STRING:LVT
-                    STRING:T
-                    STRING:REGIONAL-INDICATOR
-                    STRING:PREPEND
-                    STRING:EXTEND
-                    STRING:ZWJ
-                    STRING:SPACING-MARK
-                    STRING:INDIC-CONSONANT
-                    STRING:INDIC-EXTEND
-                    STRING:INDIC-LINKER
-                    STRING:EXTENDED-PICTOGRAPHIC)))
+     (choose-text STRING:CR
+                  STRING:LF
+                  STRING:CONTROL
+                  STRING:L
+                  STRING:V
+                  STRING:LV
+                  STRING:LVT
+                  STRING:T
+                  STRING:REGIONAL-INDICATOR
+                  STRING:PREPEND
+                  STRING:EXTEND
+                  STRING:ZWJ
+                  STRING:SPACING-MARK
+                  STRING:INDIC-CONSONANT
+                  STRING:INDIC-EXTEND
+                  STRING:INDIC-LINKER
+                  STRING:EXTENDED-PICTOGRAPHIC)))
 
   (define field-parser
     (and-then whitespace code-points whitespace semicolon whitespace property))
