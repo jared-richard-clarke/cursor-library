@@ -8,7 +8,7 @@
           repeat
           repeat+1
           capture
-          capture-text-until
+          capture-rest
           run)
   (import (rnrs))
 
@@ -295,25 +295,14 @@
                 (values #t text offset stop captures))
               (values #f text index stop captures))))]))
 
-  ;; (capture-text-until predicate) -> parser
-  ;;   where predicate = (procedure char) -> boolean
+  ;; capture-rest = parser
   ;;
-  ;; Returns a parser that captures a substring whose terminus matches
-  ;; either the given predicate or the end of the given string.
-  (define capture-text-until
-    (lambda (predicate)
-      (lambda (match? text index stop captures)
-        (let loop ([offset index])
-          (cond [(= offset stop)
-                 (let ([captures (cons (substring text index offset) captures)])
-                   (values #t text offset stop captures))]
-                [else
-                 (let ([character (string-ref text offset)])
-                   (cond [(predicate character)
-                          (let ([captures (cons (substring text index offset) captures)])
-                            (values #t text offset stop captures))]
-                         [else
-                          (loop (+ offset 1))]))])))))
+  ;; Unconditionally captures substring from the current index
+  ;; to the end of the given string.
+  (define capture-rest
+    (lambda (match? text index stop captures)
+      (let ([rest (substring text index stop)])
+        (values #t text index stop (cons rest captures)))))
 
   ;; (run parser text) -> captures | boolean
   ;;   where text     = string

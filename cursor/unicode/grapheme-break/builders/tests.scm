@@ -64,7 +64,7 @@
     (and-then whitespace
               (match-with HASH)
               whitespace
-              (capture-text-until newline?)))
+              capture-rest))
 
   (define skip-comments
     (lambda (port)
