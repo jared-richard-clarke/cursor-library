@@ -60,12 +60,11 @@
     (protocol
      (lambda (new)
        (lambda (text)
-         (let* ([characters (string->list text)]
-                [capacity   (length characters)]
-                [hashtable  (make-eqv-hashtable capacity)])
-           (new (fold-left (lambda (accum x)
-                             (hashtable-set! accum x #t)
-                             accum)
+         (let ([characters (string->list text)]
+               [hashtable  (make-eqv-hashtable)])
+           (new (fold-left (lambda (table x)
+                             (hashtable-set! table x #t)
+                             table)
                            hashtable
                            characters)))))))
 
@@ -114,7 +113,7 @@
               [(procedure? x)
                x]
               [else
-               (raise-assertion "neither a procedure nor char" x)]))
+               (raise-assertion "neither a procedure nor a char" x)]))
 
       (lambda (match? text index stop captures)
         (cond [(= index stop)
@@ -228,10 +227,10 @@
             (if (null? parsers)
                 (values #t text index stop captures)
                 (let ([px (car parsers)])
-                  (let-values ([(match? text next stop captures)
+                  (let-values ([(match? text offset stop captures)
                                 (px match? text index stop captures)])
                     (if match?
-                        (loop (cdr parsers) match? text next stop captures)
+                        (loop (cdr parsers) match? text offset stop captures)
                         (values #f text index-reset stop captures-reset)))))))
 
         (loop parsers match? text index stop captures))))
@@ -242,10 +241,10 @@
   (define maybe
     (lambda (px)
       (lambda (match? text index stop captures)
-        (let-values ([(match? text next stop captures)
+        (let-values ([(match? text offset stop captures)
                       (px match? text index stop captures)])
           (if match?
-              (values #t text next stop captures)
+              (values #t text offset stop captures)
               (values #t text index stop captures))))))
 
   ;; (repeat parser) -> parser
@@ -255,10 +254,10 @@
     (lambda (px)
       (define loop
         (lambda (match? text index stop captures)
-          (let-values ([(match? text next stop captures)
+          (let-values ([(match? text offset stop captures)
                         (px match? text index stop captures)])
             (if match?
-                (loop match? text next stop captures)
+                (loop match? text offset stop captures)
                 (values #t text index stop captures)))))
       loop))
 
@@ -278,21 +277,21 @@
     (case-lambda
      [(px)
       (lambda (match? text index stop captures)
-        (let-values ([(match? text next stop captures)
+        (let-values ([(match? text offset stop captures)
                       (px match? text index stop captures)])
-          (if (and match? (< index next))
-              (let ([captures (cons (substring text index next)
+          (if (and match? (< index offset))
+              (let ([captures (cons (substring text index offset)
                                     captures)])
-                (values #t text next stop captures))
+                (values #t text offset stop captures))
               (values #f text index stop captures))))]
      [(px fn)
       (lambda (match? text index stop captures)
-        (let-values ([(match? text next stop captures)
+        (let-values ([(match? text offset stop captures)
                       (px match? text index stop captures)])
-          (if (and match? (< index next))
-              (let ([captures (cons (fn (substring text index next))
+          (if (and match? (< index offset))
+              (let ([captures (cons (fn (substring text index offset))
                                     captures)])
-                (values #t text next stop captures))
+                (values #t text offset stop captures))
               (values #f text index stop captures))))]))
 
   ;; (capture-text-until predicate) -> parser
@@ -325,7 +324,7 @@
   (define run
     (lambda (parser text)
       (let ([stop (string-length text)])
-        (let-values ([(match? text next stop captures)
+        (let-values ([(match? text offset stop captures)
                       (parser #f text 0 stop '())])
           (if match?
               (if (null? captures)
